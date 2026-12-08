@@ -34,14 +34,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={figtree.variable} suppressHydrationWarning>
       <body>
-        {/* Hide the hero's intro elements before first paint (only when motion is allowed).
-            The hero removes the class once GSAP owns them; a timer is the safety net. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "if(matchMedia('(prefers-reduced-motion: no-preference)').matches){var d=document.documentElement;d.classList.add('intro-pending');setTimeout(function(){d.classList.remove('intro-pending')},2500)}",
-          }}
-        />
         <StoreProvider>
           <SmoothScroll />
           <SiteHeader />

@@ -160,12 +160,44 @@
   }
 }
 
-/* Hero intro: hidden only until GSAP takes over (see layout.tsx). */
-.intro-pending [data-word] {
-  transform: translateY(110%);
+/* Hero intro: pure CSS, so it plays from the first paint and never waits for
+   JavaScript. It animates `translate`, `scale` and `opacity`, which stay separate
+   from the `transform` GSAP uses for the scroll depth, so the two never fight. */
+@keyframes hero-rise {
+  from { translate: 0 110%; }
 }
-.intro-pending :is([data-intro], [data-door], [data-door-card]) {
-  opacity: 0;
+@keyframes hero-fade-up {
+  from { opacity: 0; translate: 0 var(--from, 16px); }
+}
+@keyframes hero-settle {
+  from { scale: 1.14; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-word] {
+    animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 28ms);
+  }
+  [data-intro] {
+    animation: hero-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-intro="1"] { animation-delay: 0.25s; }
+  [data-intro="2"] { animation-delay: 0.32s; }
+  [data-intro="3"] { animation-delay: 0.39s; }
+  [data-door] {
+    --from: 48px;
+    animation: hero-fade-up 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: 0.3s;
+  }
+  [data-door] + [data-door] { animation-delay: 0.4s; }
+  [data-door-photo] {
+    animation: hero-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 0.3s;
+  }
+  [data-door-card] {
+    --from: 24px;
+    animation: hero-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: 0.55s;
+  }
 }
 
 /* Lenis smooth scroll */

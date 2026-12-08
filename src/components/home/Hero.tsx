@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { IconCheck, IconMessageCircle } from "@tabler/icons-react";
 import { gsap, useGSAP, MOTION } from "@/lib/gsap";
 import { doors, promises, waLink } from "@/lib/content";
@@ -30,17 +30,8 @@ export default function Hero() {
       mm.add({ desktop: MOTION.desktop, mobile: MOTION.mobile }, (ctx) => {
         const { desktop } = ctx.conditions as { desktop: boolean };
 
-        // Opening: words rise out of their line boxes, then the doors arrive.
-        gsap
-          .timeline({ defaults: { ease: "expo.out" } })
-          .fromTo("[data-word]", { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.035 }, 0)
-          .fromTo("[data-intro]", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08 }, 0.35)
-          .fromTo("[data-door]", { autoAlpha: 0, y: 56 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.12 }, 0.45)
-          .fromTo("[data-door-photo]", { scale: 1.3 }, { scale: 1.12, duration: 1.8, ease: "power3.out" }, 0.45)
-          .fromTo("[data-door-card]", { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.12 }, 0.8);
-        // GSAP now holds the start states inline, so the pre-paint guard can go.
-        document.documentElement.classList.remove("intro-pending");
-
+        // The opening is plain CSS (globals.css, "Hero intro"), so it starts on first
+        // paint instead of waiting for JavaScript. GSAP only drives the scroll depth.
         // Leaving: each plane travels at its own rate.
         gsap
           .timeline({
@@ -48,13 +39,8 @@ export default function Hero() {
             defaults: { ease: "none" },
           })
           .to("[data-hero-copy]", { y: desktop ? -90 : -40, autoAlpha: 0.25 }, 0)
-          .to("[data-door-photo]", { yPercent: desktop ? 9 : 5, scale: 1, immediateRender: false }, 0)
+          .fromTo("[data-door-photo]", { yPercent: 0, scale: 1.12 }, { yPercent: desktop ? 9 : 5, scale: 1 }, 0)
           .to("[data-door-card]", { y: desktop ? -56 : -24 }, 0);
-      });
-
-      // Reduced motion: everything visible, nothing moves.
-      mm.add("(prefers-reduced-motion: reduce)", () => {
-        document.documentElement.classList.remove("intro-pending");
       });
     },
     { scope: root },
@@ -67,25 +53,25 @@ export default function Hero() {
           <h1 id="hero-title" className="text-display font-normal">
             {HEADLINE.split(" ").map((w, i) => (
               <span key={i} className="inline-block overflow-hidden pb-[0.1em] align-top -mb-[0.1em]">
-                <span data-word className="inline-block">
+                <span data-word className="inline-block" style={{ "--i": i } as CSSProperties}>
                   {w}
                   {" "}
                 </span>
               </span>
             ))}
           </h1>
-          <p data-intro className="max-w-[640px] text-[17px] leading-7 text-ink-soft">
+          <p data-intro="1" className="max-w-[640px] text-[17px] leading-7 text-ink-soft">
             Custom furniture, aluminium windows, doors, partitions and glass work. We measure on site, build in our workshop and
             install, so you deal with one team from first visit to final fitting.
           </p>
-          <div data-intro className="flex flex-wrap gap-3 pt-2 max-sm:flex-col max-sm:items-stretch">
+          <div data-intro="2" className="flex flex-wrap gap-3 pt-2 max-sm:flex-col max-sm:items-stretch">
             <ButtonLink href="/quote">Request a quote</ButtonLink>
             <ButtonLink href={waLink()} tone="soft" className="px-[22px]">
               <IconMessageCircle size={18} stroke={2} aria-hidden />
               Chat on WhatsApp
             </ButtonLink>
           </div>
-          <ul data-intro className="flex flex-wrap gap-x-6 gap-y-2">
+          <ul data-intro="3" className="flex flex-wrap gap-x-6 gap-y-2">
             {promises.map((p) => (
               <li key={p} className="flex items-center gap-2 text-sm leading-5 text-ink-soft">
                 <IconCheck size={16} stroke={2.5} className="text-success" aria-hidden />
@@ -110,12 +96,16 @@ export default function Hero() {
                   on ? "flex-[1.7_1_0%]" : "flex-[1_1_0%]"
                 } ${d.key === "furniture" ? "bg-photo-wood" : "bg-photo-metal"}`}
               >
-                <span data-door-photo className="absolute inset-0 origin-bottom will-change-transform">
+                <span
+                  data-door-photo
+                  className="absolute inset-0 origin-bottom will-change-transform"
+                  style={{ transform: "scale(1.12)" }}
+                >
                   <Image
                     src={d.src}
                     alt={d.alt}
                     fill
-                    priority={i === 0}
+                    priority
                     sizes="(max-width: 640px) 100vw, 60vw"
                     className="object-cover"
                   />
